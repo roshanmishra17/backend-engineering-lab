@@ -28,3 +28,29 @@ def test_seat_already_locked():
         match="Seat is already locked"
     ):
         lock_seat(redis_client, 101, 1)
+
+def test_consecutive_lock_attempts():
+
+    redis_client = Mock()
+    redis_client.set.side_effect = [True, None]
+
+    result = lock_seat(redis_client, 101, 1)
+
+    assert result is True
+
+    with pytest.raises(SeatLockedError):
+        lock_seat(redis_client, 101, 2)
+
+def test_redis_connection_failure():
+
+    redis_client = Mock()
+
+    redis_client.set.side_effect = ConnectionError(
+        "Redis is unavailable"
+    )
+
+    with pytest.raises(
+        ConnectionError,
+        match="Redis is unavailable"
+    ):
+        lock_seat(redis_client, 101, 1)

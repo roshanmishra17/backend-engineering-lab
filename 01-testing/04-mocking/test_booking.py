@@ -1,0 +1,30 @@
+from unittest.mock import Mock
+
+import pytest
+from booking import SeatLockedError, lock_seat
+
+
+def test_successful_lock():
+
+    # Arrange
+    redis_client = Mock()
+    redis_client.set.return_value = True
+
+    # Act
+    result = lock_seat(redis_client, 101, 1)
+
+    # Assert
+    assert result is True
+
+def test_seat_already_locked():
+
+    # Arrange
+    redis_client = Mock()
+    redis_client.set.return_value = False
+
+    # Act and Assert
+    with pytest.raises(
+        SeatLockedError,
+        match="Seat is already locked"
+    ):
+        lock_seat(redis_client, 101, 1)

@@ -16,6 +16,13 @@ def test_successful_lock():
     # Assert
     assert result is True
 
+    redis_client.set.assert_called_once_with(
+        "seat:101",
+        1,
+        nx=True,
+        ex=300
+    )
+
 def test_seat_already_locked():
 
     # Arrange

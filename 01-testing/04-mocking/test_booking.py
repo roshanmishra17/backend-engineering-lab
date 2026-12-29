@@ -1,4 +1,4 @@
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 from booking import SeatLockedError, lock_seat
@@ -61,3 +61,28 @@ def test_redis_connection_failure():
         match="Redis is unavailable"
     ):
         lock_seat(redis_client, 101, 1)
+
+def has_bookings(bookings):
+
+    if len(bookings) > 0:
+        return True
+
+    return False
+
+def test_has_bookings():
+
+    bookings = MagicMock()
+    bookings.__len__.return_value = 3
+
+    result = has_bookings(bookings)
+
+    assert result is True
+
+def test_has_no_bookings():
+
+    bookings = MagicMock()
+    bookings.__len__.return_value = 0
+
+    result = has_bookings(bookings)
+
+    assert result is False
